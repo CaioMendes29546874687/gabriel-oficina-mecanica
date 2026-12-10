@@ -273,25 +273,25 @@ body{font-family:Roboto,Arial,sans-serif!important;background:#030405!important}
 <div class="ref-header"><button class="menu-toggle" onclick="document.querySelector('.side').classList.toggle('menu-open')">☰</button><div class="ref-logo"><div class="logo-car">━━━━━━━━━━━━━━━━</div><div class="logo-main">⚙ GABRIEL</div><div class="logo-sub">OFICINA MECÂNICA</div><div class="logo-tag">DIAGNÓSTICO　•　MANUTENÇÃO　•　REPAROS</div></div><button class="bell-button" onclick="showPage('historico')">♧<i></i></button></div>
 <div class="ref-welcome"><div class="welcome-car">🚘</div><div class="welcome-copy"><div>Bem-vindo, <b>Gabriel</b></div><small>👑 Administrador</small></div><div class="date-chip">▦ <span id="dashboardDate">Hoje</span></div></div>
 <div class="quick-grid">
-<button class="quick-tile" onclick="showPage('orcamento')"><span class="ico">▣＋</span><span>Novo<br>Orçamento</span></button>
-<button class="quick-tile" onclick="showPage('clientes')"><span class="ico">♟♟</span><span>Clientes</span></button>
-<button class="quick-tile" onclick="showPage('catalogo')"><span class="ico">⚙</span><span>Peças<br>e Estoque</span></button>
-<button class="quick-tile" onclick="showPage('historico')"><span class="ico">▣✓</span><span>Agendamentos</span></button>
-<button class="quick-tile" onclick="showPage('historico')"><span class="ico">🚘</span><span>Ordens<br>de Serviço</span></button>
-<button class="quick-tile" onclick="showPage('catalogo')"><span class="ico">▦</span><span>Serviços<br>e Preços</span></button>
-<button class="quick-tile" onclick="showPage('financeiro')"><span class="ico">▥↗</span><span>Financeiro</span></button>
-<button class="quick-tile" onclick="showPage('historico')"><span class="ico">▤</span><span>Relatórios</span></button></div>
+<button class="quick-tile" onclick="showPage('orcamento')"><span class="ico">📋</span><span>Novo<br>Orçamento</span></button>
+<button class="quick-tile" onclick="showPage('clientes')"><span class="ico">👥</span><span>Clientes</span></button>
+<button class="quick-tile" onclick="showPage('catalogo')"><span class="ico">⚙️</span><span>Peças<br>e Estoque</span></button>
+<button class="quick-tile" onclick="showPage('historico')"><span class="ico">📅</span><span>Agendamentos</span></button>
+<button class="quick-tile" onclick="showPage('historico')"><span class="ico">🚗🔧</span><span>Ordens<br>de Serviço</span></button>
+<button class="quick-tile" onclick="showPage('catalogo')"><span class="ico">🧰</span><span>Serviços<br>e Preços</span></button>
+<button class="quick-tile" onclick="showPage('financeiro')"><span class="ico">📊</span><span>Financeiro</span></button>
+<button class="quick-tile" onclick="showPage('historico')"><span class="ico">📄</span><span>Relatórios</span></button></div>
 <div class="summary"><div class="summary-head"><span>📊 Resumo da Oficina</span><span class="date-filter">Hoje　⌄</span></div><div class="summary-grid">
 <div class="summary-card green"><div class="sico">🔧</div><strong id="mInProgress">0</strong><span>Serviços<br>em andamento</span></div>
 <div class="summary-card blue"><div class="sico">▦</div><strong id="mClients">0</strong><span>Agendamentos<br>do dia</span></div>
 <div class="summary-card yellow"><div class="sico">◷</div><strong id="mPending">0</strong><span>Orçamentos<br>pendentes</span></div>
 <div class="summary-card green"><div class="sico">▤</div><strong id="mTotal">R$ 0,00</strong><span>Faturamento<br>do dia</span></div></div></div>
 <div class="fast-actions"><div class="summary-head"><span>ϟ　Ações Rápidas</span></div><div class="fast-grid">
-<button class="fast-tile secondary" onclick="showPage('catalogo')"><span class="ico red">▥</span><span>Consultar<br>Peça</span></button>
-<button class="fast-tile secondary" onclick="showPage('orcamento')"><span class="ico red">▣</span><span>Ler Placa<br>(OCR)</span></button>
-<button class="fast-tile secondary" onclick="showPage('historico')"><span class="ico red">PDF</span><span>Gerar<br>Orçamento</span></button>
-<button class="fast-tile secondary" onclick="showPage('orcamento')"><span class="ico green">◉</span><span>Enviar<br>pelo WhatsApp</span></button></div></div>
-<div class="bottom-nav"><button class="active" onclick="showPage('dashboard')"><span>⌂</span>Início</button><button onclick="showPage('catalogo')"><span>🚘</span>Serviços</button><button onclick="showPage('clientes')"><span>♟</span>Clientes</button><button onclick="showPage('catalogo')"><span>⬡</span>Peças</button><button onclick="showPage('financeiro')"><span>▥</span>Financeiro</button></div>
+<button class="fast-tile secondary" onclick="showPage('catalogo')"><span class="ico red">🔎</span><span>Consultar<br>Peça</span></button>
+<button class="fast-tile secondary" onclick="showPage('orcamento')"><span class="ico red">📷</span><span>Ler Placa<br>(OCR)</span></button>
+<button class="fast-tile secondary" onclick="showPage('historico')"><span class="ico red">📄</span><span>Gerar<br>Orçamento</span></button>
+<button class="fast-tile secondary" onclick="showPage('orcamento')"><span class="ico green">🟢</span><span>Enviar<br>pelo WhatsApp</span></button></div></div>
+<div class="bottom-nav"><button class="active" onclick="showPage('dashboard')"><span>🏠</span>Início</button><button onclick="showPage('catalogo')"><span>🧰</span>Serviços</button><button onclick="showPage('clientes')"><span>👥</span>Clientes</button><button onclick="showPage('catalogo')"><span>⚙️</span>Peças</button><button onclick="showPage('financeiro')"><span>📊</span>Financeiro</button></div>
 </section>
 <section id="orcamento" class="hide"><div class="card"><h3 class="section-title">Cliente e veículo</h3><div class="row"><div class="field"><label>Nome do cliente</label><input id="qClient" required></div><div class="field"><label>Telefone / WhatsApp</label><input id="qPhone"></div></div><div class="row"><div class="field"><label>Veículo / modelo</label><input id="qVehicle" placeholder="Ex.: Honda Civic 1.8"></div><div class="field"><label>Ano</label><input id="qYear" type="number"></div><div class="field"><label>Placa</label><input id="qPlate"></div><div class="field"><label>Quilometragem</label><input id="qKm" type="number"></div></div></div>
 <div class="card"><h3 class="section-title">Peças</h3><div class="row"><div class="field"><label>Descrição</label><input id="pName"></div><div class="field"><label>Custo (R$)</label><input id="pCost" type="number" min="0" step=".01"></div><div class="field"><label>Acréscimo</label><select id="pMarkup"><option value="0">0%</option><option value="30" selected>30%</option><option value="custom">Personalizado</option></select></div><div class="field" id="customWrap" style="display:none"><label>Percentual (%)</label><input id="pCustom" type="number" min="0" value="0"></div></div><button onclick="addPart()">Adicionar peça</button><div id="quoteParts"></div></div>
