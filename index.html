@@ -43,7 +43,81 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#ff3b43;box-sh
 .empty{color:#89919e}
 @media(min-width:1100px){.app{grid-template-columns:260px 1fr}.side{padding:24px 17px}.side .brand{padding:10px 6px 18px;border-bottom:1px solid #3a2025}}
 @media(max-width:800px){.side{position:sticky;top:0;z-index:5;background:#090a0dee;backdrop-filter:blur(15px)}nav button{font-size:12px}.main{padding:12px}.top{padding:14px}.top h1{font-size:22px}}
- .brand-logo{width:64px;height:64px;object-fit:contain;border-radius:12px;filter:drop-shadow(0 0 12px #ff202855)}#auth .brand-logo{width:104px;height:104px;border-radius:18px}@media(max-width:800px){.side .brand-logo{width:48px;height:48px}} </style></head>
+ .brand-logo{width:64px;height:64px;object-fit:contain;border-radius:12px;filter:drop-shadow(0 0 12px #ff202855)}#auth .brand-logo{width:104px;height:104px;border-radius:18px}@media(max-width:800px){.side .brand-logo{width:48px;height:48px}} 
+/* REDESIGN 2026 — interface unificada desktop/mobile */
+:root{--bg:#08090c;--panel:#111419;--panel2:#1a1e25;--line:#303640;--red:#e51f2a;--txt:#f5f6f8;--muted:#9da5b1;--silver:#c6cbd3}
+body{min-height:100vh;color:var(--txt);background:radial-gradient(ellipse at 85% 0%,#3b0c12 0,transparent 34%),#08090c;letter-spacing:.1px}
+.app{grid-template-columns:270px minmax(0,1fr);max-width:1900px;margin:auto;background:transparent}
+.side{position:sticky;top:0;height:100vh;overflow:auto;padding:26px 18px;background:linear-gradient(180deg,#14171c,#090a0d 78%);border-right:1px solid #343942}
+.side .brand{padding:0 5px 22px;margin-bottom:22px;border-bottom:1px solid #343942}
+.brand-logo{width:70px;height:70px;object-fit:contain;background:#090a0d;border:1px solid #424852;padding:4px;box-shadow:0 0 22px #e51f2a22}
+.brand strong{font-size:17px;letter-spacing:2px}
+.brand small{font-size:10px;letter-spacing:1.6px;color:#e85a61}
+nav{gap:8px}
+nav button{min-height:46px;padding:12px 14px;text-align:left;font-size:13px;font-weight:650;color:#c5cad2;background:transparent;border:1px solid transparent;box-shadow:none}
+nav button.active,nav button:hover{background:linear-gradient(100deg,#401116,#1b1013);border-color:#7d2930;box-shadow:inset 3px 0 #f02b35;color:#fff}
+.side>.notice{margin:24px 0 14px;background:#17191e;border-color:#343942;color:#aeb5c0;line-height:1.5}
+.main{padding:32px 38px;max-width:1500px}
+.top{min-height:88px;padding:17px 22px;margin-bottom:24px;border:1px solid #343942;border-radius:15px;background:linear-gradient(105deg,#171a20,#0d0f13);box-shadow:0 12px 35px #0005}
+.top h1{font-size:26px;font-weight:800;letter-spacing:.2px}
+.top .muted{font-size:10px;letter-spacing:2px;color:#e85a61}
+button{min-height:42px;border-radius:9px;background:linear-gradient(135deg,#f02b35,#a90f19);border:1px solid #ff666d;box-shadow:0 5px 16px #e51f2a24;font-weight:750;transition:filter .18s,transform .18s}
+button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+button.secondary{background:#1a1e25;border:1px solid #424954;color:#e7e9ed;box-shadow:none}
+button.danger{background:#572026;border:1px solid #8b353d;box-shadow:none}
+.card{padding:21px;background:linear-gradient(145deg,#171a20,#101216);border:1px solid #343a44;border-radius:14px;box-shadow:0 10px 28px #0004}
+#dashboard>.card:first-child{margin-bottom:18px}
+#dashboard>.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:18px}
+#dashboard>.grid .card{min-height:120px;display:flex;flex-direction:column;justify-content:center;border-top:2px solid #9f2029}
+.metric{font-size:31px;letter-spacing:-.7px}
+.section-title{font-size:16px;font-weight:800;padding-bottom:13px;border-bottom:1px solid #343942}
+.field{gap:8px;margin:10px 0}
+label{font-size:11px;letter-spacing:.6px;color:#aeb5c0}
+input,select,textarea{min-height:43px;padding:11px 13px;background:#090b0f;border:1px solid #343b46;border-radius:8px}
+input:focus,select:focus,textarea:focus{border-color:#e53a43;box-shadow:0 0 0 3px #e51f2a20;outline:0}
+.item{align-items:center;padding:14px 2px;border-color:#2b3038}
+.total{color:#ff555e}
+.pill{background:#242932;border:1px solid #3b424d}
+.empty{padding:25px 12px}
+.notice{background:#211418;border:1px solid #663039;color:#e6b9bd;border-radius:9px}
+.auth{background:radial-gradient(ellipse at 50% 0,#561017 0,transparent 50%),#08090c}
+.authbox{padding:32px;background:linear-gradient(145deg,#191c22,#0c0e12);border:1px solid #6b3037;border-radius:18px}
+#auth .brand-logo{width:100px;height:100px}
+#auth h2{font-size:23px;margin:24px 0 8px}
+#auth .muted{line-height:1.55}
+@media(max-width:900px){
+ .app{display:block}
+ .side{position:sticky;top:0;z-index:20;height:auto;padding:10px 12px 9px;border-right:0;border-bottom:1px solid #4a252b;background:#0c0e12f2;backdrop-filter:blur(16px)}
+ .side .brand{padding:0 4px 9px;margin:0 0 8px;border-bottom:1px solid #292e36;gap:9px}
+ .side .brand-logo{width:42px;height:42px;padding:2px}
+ .side .brand strong{font-size:14px}
+ .side .brand small{font-size:9px}
+ nav{display:flex;gap:6px;overflow-x:auto;padding:1px 0 5px;scrollbar-width:thin}
+ nav button{flex:0 0 auto;min-height:38px;padding:8px 11px;font-size:11px}
+ .side>.notice,.side>#logout{display:none!important}
+ .main{padding:15px 13px 28px}
+ .top{padding:14px 15px;min-height:0;margin-bottom:15px;gap:10px}
+ .top h1{font-size:21px}
+ #dashboard>.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ #dashboard>.grid .card{padding:12px 10px;min-height:94px}
+ .metric{font-size:clamp(17px,4.6vw,24px)}
+ .card{padding:15px;margin-bottom:12px}
+ .row{gap:7px}
+ .field{min-width:min(100%,140px)}
+}
+@media(max-width:520px){
+ #dashboard>.grid{grid-template-columns:1fr 1fr}
+ #dashboard>.grid .card:last-child{grid-column:1/-1}
+ #dashboard>.card:first-child>div:first-child{padding:19px!important}
+ #dashboard>.card:first-child h2{font-size:25px!important}
+ #dashboard>.card:first-child>div:first-child>div:last-child{font-size:48px!important}
+ .top{align-items:stretch}
+ .top>button{width:100%}
+ .authbox{padding:23px}
+}
+@media(min-width:901px) and (max-width:1150px){.app{grid-template-columns:230px minmax(0,1fr)}.main{padding:24px}.side{padding:20px 13px}}
+
+</style></head>
 <body>
 <section id="auth" class="auth"><div class="authbox"><div class="brand"><img class="brand-logo" src="file_0000000059a0820e9a1e98e184b38fc7.png" alt="Gabriel Oficina Mecânica"><div><strong>GABRIEL</strong><br><small>OFICINA MECÂNICA · ACESSO SEGURO</small></div></div><h2 id="authTitle">Entrar no painel</h2><p class="muted">Use seu e-mail e senha para acessar os dados sincronizados da oficina.</p><form id="authForm"><div class="field"><label>E-MAIL</label><input id="email" type="email" autocomplete="username" required placeholder="seu@email.com"></div><div class="field"><label>SENHA</label><input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres"></div><button id="authSubmit" style="width:100%">Entrar</button></form><p id="authMsg" class="muted"></p><button id="toggleAuth" class="secondary" style="width:100%">Criar primeiro acesso</button><div class="notice">A criação de conta pode exigir confirmação pelo e-mail, conforme a configuração do Supabase.</div></div></section>
 <div id="app" class="app hide"><aside class="side"><div class="brand"><img class="brand-logo" src="file_0000000059a0820e9a1e98e184b38fc7.png" alt="Gabriel Oficina Mecânica"><div><strong>GABRIEL</strong><br><small>OFICINA MECÂNICA</small></div></div><nav><button class="active" data-page="dashboard">▦ Visão geral</button><button data-page="orcamento">＋ Novo orçamento</button><button data-page="clientes">♙ Clientes</button><button data-page="catalogo">⚙ Peças</button><button data-page="historico">▤ Orçamentos</button><button data-page="financeiro">R$ Financeiro</button></nav><div class="notice">Dados salvos na nuvem e protegidos por conta autenticada.</div><button id="logout" class="secondary" style="width:100%">Sair da conta</button></aside>
