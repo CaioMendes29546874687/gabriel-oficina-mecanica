@@ -1,0 +1,17 @@
+{
+  "name": "Gabriel Oficina Mecânica",
+  "short_name": "Gabriel Oficina",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#050608",
+  "theme_color": "#090a0d",
+  "description": "Sistema de gestão da Gabriel Oficina Mecânica",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
