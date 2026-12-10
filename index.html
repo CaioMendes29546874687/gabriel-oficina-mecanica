@@ -173,6 +173,34 @@ body{font-family:'Rajdhani',system-ui,Arial;background:radial-gradient(ellipse a
  #dashboard .summary-card{min-height:108px}
 }
 @media(max-width:380px){#dashboard .summary-card strong{font-size:23px}}
+
+/* REFINAMENTO VISUAL MOBILE — GABRIEL */
+@media(max-width:900px){
+ #dashboard .welcome{min-height:145px;padding:18px 16px;gap:8px;align-items:center}
+ #dashboard .welcome>div:first-child{min-width:0;flex:1}
+ #dashboard .welcome .brandline{font-size:11px;letter-spacing:2px}
+ #dashboard .welcome h2{font-size:clamp(21px,5.6vw,27px);line-height:1.08;letter-spacing:-.3px;margin:8px 0}
+ #dashboard .welcome p{font-size:14px;line-height:1.3;margin:0}
+ #dashboard .welcome .gear{font-size:42px;flex:0 0 auto;opacity:.88}
+ #dashboard .quick-grid{gap:9px;margin:10px 0 14px}
+ #dashboard .quick-tile{min-height:88px;padding:12px 7px;gap:7px;border-radius:13px;font-size:16px}
+ #dashboard .quick-tile .ico{font-size:27px}
+ #dashboard .summary{padding:13px;border-radius:15px}
+ #dashboard .summary-head{font-size:18px;flex-wrap:wrap}
+ #dashboard .summary-grid{gap:9px}
+ #dashboard .summary-card{min-height:92px;padding:12px 8px;border:1px solid #713039;background:radial-gradient(ellipse at 100% 0,#3a1017 0,transparent 65%),linear-gradient(145deg,#191b20,#0b0c0f);border-radius:12px}
+ #dashboard .summary-card:nth-child(n){border-color:#713039;background:radial-gradient(ellipse at 100% 0,#3a1017 0,transparent 65%),linear-gradient(145deg,#191b20,#0b0c0f)}
+ #dashboard .summary-card .sico{font-size:20px}
+ #dashboard .summary-card strong{font-size:22px}
+ #dashboard .summary-card span{font-size:11px;line-height:1.2}
+ #dashboard .fast-actions{margin-top:14px}
+ #dashboard .recent-card{margin-top:14px}
+}
+@media(max-width:380px){
+ #dashboard .welcome .gear{font-size:34px}
+ #dashboard .welcome h2{font-size:21px}
+ #dashboard .quick-tile{font-size:14px}
+}
 </style></head>
 <body>
 <section id="auth" class="auth"><div class="authbox"><div class="brand"><img class="brand-logo" src="file_0000000059a0820e9a1e98e184b38fc7.png" alt="Gabriel Oficina Mecânica"><div><strong>GABRIEL</strong><br><small>OFICINA MECÂNICA · ACESSO SEGURO</small></div></div><h2 id="authTitle">Entrar no painel</h2><p class="muted">Use seu e-mail e senha para acessar os dados sincronizados da oficina.</p><form id="authForm"><div class="field"><label>E-MAIL</label><input id="email" type="email" autocomplete="username" required placeholder="seu@email.com"></div><div class="field"><label>SENHA</label><input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres"></div><button id="authSubmit" style="width:100%">Entrar</button></form><p id="authMsg" class="muted"></p><button id="toggleAuth" class="secondary" style="width:100%">Criar primeiro acesso</button><div class="notice">A criação de conta pode exigir confirmação pelo e-mail, conforme a configuração do Supabase.</div></div></section>
