@@ -220,6 +220,26 @@ body{font-family:'Rajdhani',system-ui,Arial;background:radial-gradient(ellipse a
  #dashboard .summary-card{min-height:96px;padding:13px}
 }
 @media(max-width:420px){#dashboard .welcome{display:block}#dashboard .welcome .gear,#dashboard .welcome .hero-icon{display:none!important}}
+
+/* PALETA UNIFICADA — PRETO, VERMELHO E BRANCO */
+#dashboard .summary-card,
+#dashboard .summary-card:nth-child(1),
+#dashboard .summary-card:nth-child(2),
+#dashboard .summary-card:nth-child(3),
+#dashboard .summary-card:nth-child(4),
+#dashboard .summary-card:nth-child(n){
+ border:1px solid #713039!important;
+ background:radial-gradient(ellipse at 100% 0,#3a1017 0,transparent 65%),linear-gradient(145deg,#191b20,#0b0c0f)!important;
+ color:#f7f8fb!important;
+ box-shadow:inset 0 1px #ffffff12,0 8px 22px #0006!important;
+}
+#dashboard .summary-card .sico{color:#ff626a!important;filter:drop-shadow(0 0 8px #ff202844)}
+#dashboard .summary-card strong{color:#fff!important}
+#dashboard .summary-card span{color:#c6cbd3!important}
+#dashboard .summary{background:linear-gradient(145deg,#15181d,#090b0e)!important;border-color:#3d444e!important}
+#dashboard .summary-head{color:#f7f8fb!important}
+#dashboard .quick-tile,#dashboard .fast-tile{color:#f7f8fb!important}
+#dashboard .quick-tile .ico,#dashboard .fast-tile .ico{color:#f7f8fb!important}
 </style></head>
 <body>
 <section id="auth" class="auth"><div class="authbox"><div class="brand"><span class="brand-mark" aria-label="Gabriel Oficina Mecânica">G</span><div><strong>GABRIEL</strong><br><small>OFICINA MECÂNICA · ACESSO SEGURO</small></div></div><h2 id="authTitle">Entrar no painel</h2><p class="muted">Use seu e-mail e senha para acessar os dados sincronizados da oficina.</p><form id="authForm"><div class="field"><label>E-MAIL</label><input id="email" type="email" autocomplete="username" required placeholder="seu@email.com"></div><div class="field"><label>SENHA</label><input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres"></div><button id="authSubmit" style="width:100%">Entrar</button></form><p id="authMsg" class="muted"></p><button id="toggleAuth" class="secondary" style="width:100%">Criar primeiro acesso</button><div class="notice">A criação de conta pode exigir confirmação pelo e-mail, conforme a configuração do Supabase.</div></div></section>
