@@ -8,9 +8,9 @@
   "description": "Sistema de gestão da Gabriel Oficina Mecânica",
   "icons": [
     {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "file_0000000059a0820e9a1e98e184b38fc7.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
