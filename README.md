@@ -1,23 +1,39 @@
 # Gabriel Oficina Mecânica
 
-Sistema web inicial para cadastro de clientes e veículos, montagem de orçamentos, catálogo local de peças e histórico.
+Painel web responsivo para gestão de clientes, veículos, orçamentos, peças e movimentações financeiras.
 
-## Executar
-Abra `index.html` em um navegador moderno. Não precisa instalar dependências.
+## Publicação
+Site: https://caiomendes29546874687.github.io/gabriel-oficina-mecanica/
 
-## Funcionalidades desta primeira versão
-- Orçamento com dados do cliente e veículo.
-- Peças com preço de custo e acréscimo opcional de 30% ou percentual personalizado.
-- Mão de obra informada individualmente por serviço.
-- Desconto, validade, condição de pagamento e observações.
-- Impressão / salvar em PDF pelo navegador.
-- Cadastro local de clientes, peças e histórico.
+O GitHub Pages publica automaticamente após cada atualização na branch principal.
 
-## Limitações importantes
-Esta versão salva dados apenas no navegador e dispositivo utilizados (localStorage). Ainda não há login, banco de dados compartilhado, sincronização entre dispositivos ou integração automática com a Loja Nova. Os preços devem ser informados após a cotação real com o fornecedor.
+## Banco e autenticação
+- Supabase project: `hqfubrvpfavggcykwflb` (região São Paulo).
+- O frontend usa a chave pública **publishable** do projeto; nenhuma chave secreta/service-role é enviada ao navegador.
+- Login por e-mail e senha, com criação de conta pelo formulário inicial.
+- Clientes, veículos, peças, orçamentos, itens e movimentações financeiras são armazenados no Supabase.
+- As tabelas possuem Row Level Security (RLS) e políticas por usuário autenticado.
 
-## Próximas etapas
-1. Validar o fluxo de orçamento no celular e computador.
-2. Implementar backend e autenticação.
-3. Sincronizar clientes, peças e orçamentos entre dispositivos.
-4. Adicionar permissões de usuários e relatórios financeiros.
+## Funcionalidades no painel
+- Login, criação de conta e saída segura.
+- Dashboard com totais de clientes e orçamentos.
+- Orçamento com peças, custo, acréscimo de 0%, 30% ou percentual personalizado.
+- Mão de obra individual por serviço, desconto, validade e condição de pagamento.
+- Cadastro de clientes, veículos durante a criação de orçamento e catálogo de peças.
+- Histórico com atualização de status: aguardando aprovação, aprovado, em execução, concluído ou cancelado.
+- Registro de entradas e despesas e cálculo do saldo das movimentações.
+- Impressão pelo navegador para salvar orçamento em PDF.
+
+## Primeiro acesso
+1. Abra o site e selecione **Criar primeiro acesso**.
+2. Cadastre o e-mail e uma senha com pelo menos 6 caracteres.
+3. Se a confirmação de e-mail estiver habilitada no Supabase, confirme pelo link recebido.
+4. Entre com o mesmo e-mail e senha.
+
+## Observações importantes
+- A chave publishable/anon é própria para uso público no frontend; a segurança dos dados depende das políticas RLS no banco.
+- O cadastro de conta está habilitado no Supabase Auth. As políticas isolam os registros pelo usuário autenticado; a tela não cria permissões de funcionários.
+- A integração de WhatsApp ainda não envia mensagens automaticamente. O PDF é gerado pela impressão do navegador.
+- A consulta de preços da Loja Nova Distribuidora não é automática: o custo deve ser informado manualmente após cotação.
+- O financeiro registra movimentações informadas manualmente. Ainda não é conciliação bancária nem apuração contábil.
+- Antes de usar com dados reais, faça um teste de cadastro, login, orçamento e saída em celular e computador.
