@@ -157,6 +157,22 @@ body{font-family:'Rajdhani',system-ui,Arial;background:radial-gradient(ellipse a
 #dashboard .quick-tile:hover,#dashboard .fast-tile:hover{filter:brightness(1.2);transform:translateY(-2px)}
 @media(max-width:900px){.main{padding:12px 12px 95px}.top{margin-bottom:12px}.side .brand{border:0}.side nav{bottom:0}#dashboard .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#dashboard .quick-tile{min-height:112px}#dashboard .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#dashboard .fast-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:380px){#dashboard .welcome{padding:16px}#dashboard .welcome .gear{font-size:48px}#dashboard .summary-card strong{font-size:23px}}
+
+/* AJUSTE FIEL DO PAINEL PRINCIPAL */
+.main.dashboard-view>.top{display:none!important}
+#dashboard .welcome{min-height:190px}
+#dashboard .quick-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+#dashboard .summary-card{min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}
+#dashboard .summary-card strong{font-size:28px}
+@media(max-width:900px){
+ .main.dashboard-view{padding-top:14px}
+ #dashboard .welcome{min-height:175px;padding:20px}
+ #dashboard .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #dashboard .quick-tile{min-height:105px}
+ #dashboard .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #dashboard .summary-card{min-height:108px}
+}
+@media(max-width:380px){#dashboard .summary-card strong{font-size:23px}}
 </style></head>
 <body>
 <section id="auth" class="auth"><div class="authbox"><div class="brand"><img class="brand-logo" src="file_0000000059a0820e9a1e98e184b38fc7.png" alt="Gabriel Oficina Mecânica"><div><strong>GABRIEL</strong><br><small>OFICINA MECÂNICA · ACESSO SEGURO</small></div></div><h2 id="authTitle">Entrar no painel</h2><p class="muted">Use seu e-mail e senha para acessar os dados sincronizados da oficina.</p><form id="authForm"><div class="field"><label>E-MAIL</label><input id="email" type="email" autocomplete="username" required placeholder="seu@email.com"></div><div class="field"><label>SENHA</label><input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres"></div><button id="authSubmit" style="width:100%">Entrar</button></form><p id="authMsg" class="muted"></p><button id="toggleAuth" class="secondary" style="width:100%">Criar primeiro acesso</button><div class="notice">A criação de conta pode exigir confirmação pelo e-mail, conforme a configuração do Supabase.</div></div></section>
@@ -212,7 +228,7 @@ db.auth.onAuthStateChange((event,session)=>{if(session&&$('app').classList.conta
 async function startApp(user){$('auth').classList.add('hide');$('app').classList.remove('hide');$('userEmail').textContent=user.email||'';await loadAll()}
 async function rows(table,order='created_at'){const {data,error}=await db.from(table).select('*').order(order,{ascending:false});if(error)throw error;return data||[]}
 async function loadAll(){try{[quotes,customers,vehicles,catalog,movements]=await Promise.all([rows('quotes'),rows('customers'),rows('vehicles'),rows('parts'),rows('cash_movements','movement_date')]);refresh()}catch(e){alert('Erro ao carregar dados: '+e.message)}}
-function showPage(p){document.querySelectorAll('main section').forEach(s=>s.classList.add('hide'));$(p).classList.remove('hide');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('pageTitle').textContent=({dashboard:'Visão geral',orcamento:'Novo orçamento',clientes:'Clientes',catalogo:'Catálogo de peças',historico:'Orçamentos',financeiro:'Financeiro'})[p];refresh()}
+function showPage(p){document.querySelector('.main').classList.toggle('dashboard-view',p==='dashboard');document.querySelectorAll('main section').forEach(s=>s.classList.add('hide'));$(p).classList.remove('hide');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));$('pageTitle').textContent=({dashboard:'Visão geral',orcamento:'Novo orçamento',clientes:'Clientes',catalogo:'Catálogo de peças',historico:'Orçamentos',financeiro:'Financeiro'})[p];refresh()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
 $('pMarkup').onchange=()=>$('customWrap').style.display=$('pMarkup').value==='custom'?'block':'none';
 async function addPart(){let name=$('pName').value.trim(),cost=Number($('pCost').value);if(!name||!$('pCost').value||cost<0)return alert('Informe a peça e o custo.');let markup=$('pMarkup').value==='custom'?Number($('pCustom').value):Number($('pMarkup').value);try{let {data:existing,error:findError}=await db.from('parts').select('id').eq('name',name).limit(1).maybeSingle();if(findError)throw findError;if(existing){let {error}=await db.from('parts').update({last_cost:cost}).eq('id',existing.id);if(error)throw error}else{let {error}=await db.from('parts').insert({name,last_cost:cost});if(error)throw error}parts.push({name,cost,markup,price:cost*(1+markup/100)});$('pName').value='';$('pCost').value='';renderQuoteItems();catalog=await rows('parts');refresh();$('quoteParts').insertAdjacentHTML('afterbegin','<div class="muted" style="color:#39c985;padding:6px 0">✓ Peça salva automaticamente no catálogo.</div>')}catch(e){alert('Não consegui salvar a peça no catálogo: '+e.message+'\\nO item não foi adicionado ao orçamento.')}}
