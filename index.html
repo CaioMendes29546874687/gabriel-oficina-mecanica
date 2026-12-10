@@ -384,6 +384,44 @@ body{font-family:Roboto,Arial,sans-serif!important;background:#030405!important}
  #dashboard .date-chip{margin:8px 0 0 auto;width:max-content}
 }
 
+
+/* CORRECOES POS-TESTE: preservar os SVGs 3D e corrigir o hero */
+#dashboard .quick-tile .ico img,
+#dashboard .fast-tile .ico img,
+#dashboard .bottom-nav button img{
+  filter:none!important;
+  opacity:1!important;
+  visibility:visible!important;
+  display:block!important;
+  object-fit:contain;
+}
+#dashboard .quick-tile .ico img{width:50px;height:50px}
+#dashboard .fast-tile .ico img{width:40px;height:40px}
+#dashboard .bottom-nav button img{width:29px;height:29px}
+#dashboard .welcome-car img{display:none!important}
+#dashboard .welcome-car{
+  width:29%;
+  align-items:center;
+  justify-content:center;
+  background:radial-gradient(ellipse at 45% 75%,#4a5059 0,transparent 63%);
+}
+#dashboard .welcome-car:after{
+  content:"🚘";
+  display:block;
+  font-size:clamp(48px,10vw,86px);
+  line-height:1;
+  filter:drop-shadow(0 5px 9px #000) drop-shadow(0 0 8px #e51f2a55);
+}
+@media(max-width:900px){
+ .main{padding-bottom:calc(155px + env(safe-area-inset-bottom))!important}
+ #dashboard .quick-tile .ico img{width:44px;height:44px}
+ #dashboard .fast-tile .ico img{width:36px;height:36px}
+ #dashboard .bottom-nav button img{width:27px;height:27px}
+}
+@media(max-width:520px){
+ .main{padding-bottom:calc(160px + env(safe-area-inset-bottom))!important}
+}
+
 </style></head>
 <body>
 <section id="auth" class="auth"><div class="authbox"><div class="brand"><span class="brand-mark" aria-label="Gabriel Oficina Mecânica">G</span><div><strong>GABRIEL</strong><br><small>OFICINA MECÂNICA · ACESSO SEGURO</small></div></div><h2 id="authTitle">Entrar no painel</h2><p class="muted">Use seu e-mail e senha para acessar os dados sincronizados da oficina.</p><form id="authForm"><div class="field"><label>E-MAIL</label><input id="email" type="email" autocomplete="username" required placeholder="seu@email.com"></div><div class="field"><label>SENHA</label><input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres"></div><button id="authSubmit" style="width:100%">Entrar</button></form><p id="authMsg" class="muted"></p><button id="toggleAuth" class="secondary" style="width:100%">Criar primeiro acesso</button><div class="notice">A criação de conta pode exigir confirmação pelo e-mail, conforme a configuração do Supabase.</div></div></section>
