@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090a0d"><meta name="description" content="Sistema de gestão da Gabriel Oficina Mecânica"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090a0d"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="description" content="Sistema de gestão da Gabriel Oficina Mecânica"><link rel="manifest" href="manifest.webmanifest"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Gabriel Oficina Mecânica</title>
 <style>
 :root{--bg:#101114;--panel:#191b20;--panel2:#22252c;--line:#343842;--red:#e53935;--txt:#f4f5f7;--muted:#a6abb5;--green:#39c985}
@@ -117,6 +117,8 @@ input:focus,select:focus,textarea:focus{border-color:#e53a43;box-shadow:0 0 0 3p
 }
 @media(min-width:901px) and (max-width:1150px){.app{grid-template-columns:230px minmax(0,1fr)}.main{padding:24px}.side{padding:20px 13px}}
 
+
+@media(max-width:900px){.app{min-height:100dvh}.side{position:relative;top:auto;padding:9px 12px 8px}.side .brand{padding:0 3px 7px;margin:0;border:0}.side .brand-logo{width:38px;height:38px}nav{position:fixed;left:0;right:0;bottom:0;z-index:1000;display:flex;gap:4px;overflow-x:auto;padding:7px 8px calc(7px + env(safe-area-inset-bottom));background:#0b0d12f5;border-top:1px solid #603038;backdrop-filter:blur(18px);box-shadow:0 -8px 28px #0009;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav button{flex:1 0 66px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-width:66px;min-height:51px;padding:6px 4px;font-size:10px;line-height:1.15;text-align:center;white-space:normal}.main{padding:12px 12px calc(88px + env(safe-area-inset-bottom))}.field{min-width:100%;margin:7px 0}input,select,textarea{font-size:16px;min-height:46px}.card{padding:14px}.actions button,.card>button{min-height:46px}}@media(display-mode:standalone){body{padding-top:env(safe-area-inset-top)}}
 </style></head>
 <body>
 <section id="auth" class="auth"><div class="authbox"><div class="brand"><img class="brand-logo" src="file_0000000059a0820e9a1e98e184b38fc7.png" alt="Gabriel Oficina Mecânica"><div><strong>GABRIEL</strong><br><small>OFICINA MECÂNICA · ACESSO SEGURO</small></div></div><h2 id="authTitle">Entrar no painel</h2><p class="muted">Use seu e-mail e senha para acessar os dados sincronizados da oficina.</p><form id="authForm"><div class="field"><label>E-MAIL</label><input id="email" type="email" autocomplete="username" required placeholder="seu@email.com"></div><div class="field"><label>SENHA</label><input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo de 6 caracteres"></div><button id="authSubmit" style="width:100%">Entrar</button></form><p id="authMsg" class="muted"></p><button id="toggleAuth" class="secondary" style="width:100%">Criar primeiro acesso</button><div class="notice">A criação de conta pode exigir confirmação pelo e-mail, conforme a configuração do Supabase.</div></div></section>
