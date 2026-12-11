@@ -723,18 +723,35 @@ async function openPlateScanner(){
   await startCamera();
   const devices=await navigator.mediaDevices.enumerateDevices();
   cameras=devices.filter(d=>d.kind==='videoinput');
-  const macro=cameras.find(d=>/macro|close.?up|super.?macro/i.test(d.label));
-  const rear=cameras.filter(d=>/back|rear|environment|traseir|wide|main|principal/i.test(d.label));
-  const main=rear.find(d=>!/macro|tele|ultra.?wide/i.test(d.label))||cameras.find(d=>d.deviceId===selectedCameraId)||rear[0];
+  const rear=cameras.filter(d=>!/front|user|fac(e|ing).*front|frontal|selfie|user.?facing/i.test(d.label));
+  const availableRear=rear.length?rear:cameras;
+  const main=availableRear.find(d=>d.deviceId===selectedCameraId)||availableRear.find(d=>!/macro|telephoto|tele|ultra.?wide/i.test(d.label))||availableRear[0];
   cameraSelect.innerHTML='';
-  const mainOption=document.createElement('option');mainOption.value=main?.deviceId||'main';mainOption.textContent='Câmera principal';cameraSelect.appendChild(mainOption);
-  const macroOption=document.createElement('option');macroOption.value=macro?.deviceId||'macro';macroOption.textContent=macro?'Câmera macro':'Câmera macro (não disponibilizada pelo aparelho)';macroOption.disabled=!macro;cameraSelect.appendChild(macroOption);
-  if(main?.deviceId){cameraSelect.value=main.deviceId;if(main.deviceId!==selectedCameraId)await startCamera(main.deviceId,'main')}
-  cameraHint.textContent=macro?'Câmera macro detectada. Você pode alternar no seletor.':'O navegador não disponibilizou a lente macro. A câmera principal continua disponível.';
+  const addCameraOption=(device,label)=>{const option=document.createElement('option');option.value=device.deviceId;option.textContent=label;cameraSelect.appendChild(option)};
+  if(main)addCameraOption(main,'Câmera principal');
+  let extraIndex=0;
+  availableRear.filter(d=>d.deviceId!==main?.deviceId).forEach(device=>{
+   extraIndex++;
+   const label=/macro|close.?up|super.?macro/i.test(device.label)?'Câmera macro':'Lente traseira adicional '+extraIndex+' (teste macro)';
+   addCameraOption(device,label);
+  });
+  if(!main)throw new Error('Nenhuma câmera traseira foi disponibilizada pelo aparelho.');
+  cameraSelect.value=main.deviceId;
+  if(main.deviceId!==selectedCameraId)await startCamera(main.deviceId,'main');
+  cameraHint.textContent=availableRear.length>1?'Foram encontradas '+availableRear.length+' câmeras traseiras. Selecione a lente macro ou teste as lentes adicionais.':'O navegador disponibilizou apenas uma câmera traseira. A lente macro pode não ser acessível por sites neste aparelho.';
   cameraSelect.onchange=async()=>{
-   const option=cameraSelect.selectedOptions[0];if(!option||option.disabled)return;
-   try{document.getElementById('plateScanMessage').textContent='Trocando de câmera...';await startCamera(option.value,option.value===macro?.deviceId?'macro':'main');document.getElementById('plateScanMessage').textContent='Câmera alterada. Centralize a placa para leitura.'}
-   catch(err){cameraSelect.value=selectedCameraId||main?.deviceId||'main';document.getElementById('plateScanMessage').textContent='Não foi possível abrir essa lente neste navegador.';console.warn('Troca de câmera:',err)}
+   const option=cameraSelect.selectedOptions[0];if(!option||!option.value)return;
+   try{
+    document.getElementById('plateScanMessage').textContent='Trocando de câmera...';
+    const selected=cameras.find(d=>d.deviceId===option.value);
+    const isMacro=/macro|close.?up|super.?macro/i.test(selected?.label||'')||option.textContent.toLowerCase().includes('teste macro');
+    await startCamera(option.value,isMacro?'macro':'main');
+    document.getElementById('plateScanMessage').textContent='Câmera alterada. Centralize a placa para leitura.';
+   }catch(err){
+    cameraSelect.value=selectedCameraId||main.deviceId;
+    document.getElementById('plateScanMessage').textContent='Não foi possível abrir essa lente neste navegador.';
+    console.warn('Troca de câmera:',err)
+   }
   };
   if(!plateOcrReady)plateOcrReady=new Promise((resolve,reject)=>{
    if(window.Tesseract)return resolve(window.Tesseract);
