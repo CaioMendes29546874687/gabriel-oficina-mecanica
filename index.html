@@ -609,10 +609,10 @@ async function shareQuote(id){
  try{
   const qr=await db.from('quotes').select('*').eq('id',id).single();if(qr.error)throw qr.error;const q=qr.data;
   const cr=await db.from('customers').select('*').eq('id',q.customer_id).single();if(cr.error)throw cr.error;const c=cr.data;
-  let phone=String(c.phone||'').replace(/\\D/g,'');if(phone.startsWith('00'))phone=phone.slice(2);if(phone.startsWith('0')&&!phone.startsWith('55'))phone=phone.slice(1);
+  let phone=String(c.phone||'').replace(/\D/g,'');if(phone.startsWith('00'))phone=phone.slice(2);if(phone.startsWith('0')&&!phone.startsWith('55'))phone=phone.slice(1);
   if(!phone){alert('Este cliente não tem telefone cadastrado. Atualize o cadastro antes de enviar.');return}
   if(!phone.startsWith('55'))phone='55'+phone;
-  if(!/^55\\d{10,11}$/.test(phone)){alert('O telefone cadastrado parece incompleto. Confira o DDD e o número do cliente no cadastro.');return}
+  if(!/^55\d{10,11}$/.test(phone)){alert('O telefone cadastrado parece incompleto. Confira o DDD e o número do cliente no cadastro.');return}
   const html=await buildQuoteHtml(id);
   frame=document.createElement('iframe');frame.setAttribute('aria-hidden','true');frame.style.cssText='position:fixed;left:0;top:0;width:900px;height:1400px;border:0;opacity:0.01;pointer-events:none;z-index:-1;background:#fff';document.body.appendChild(frame);
   frame.contentDocument.open();frame.contentDocument.write(html);frame.contentDocument.close();
