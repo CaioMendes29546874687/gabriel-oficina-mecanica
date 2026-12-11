@@ -614,7 +614,7 @@ async function shareQuote(id){
   if(!phone.startsWith('55'))phone='55'+phone;
   if(!/^55\d{10,11}$/.test(phone)){alert('O telefone cadastrado parece incompleto. Confira o DDD e o número do cliente no cadastro.');return}
   const html=await buildQuoteHtml(id);
-  frame=document.createElement('iframe');frame.setAttribute('aria-hidden','true');frame.style.cssText='position:fixed;left:0;top:0;width:900px;height:1400px;border:0;opacity:0.01;pointer-events:none;z-index:-1;background:#fff';document.body.appendChild(frame);
+  frame=document.createElement('iframe');frame.setAttribute('aria-hidden','true');frame.style.cssText='position:fixed;left:0;top:0;width:900px;height:1400px;border:0;opacity:1;pointer-events:none;z-index:-1;background:#fff';document.body.appendChild(frame);
   frame.contentDocument.open();frame.contentDocument.write(html);frame.contentDocument.close();
   await new Promise((resolve,reject)=>{const doc=frame.contentDocument,img=doc.querySelector('.pdf-logo');const timeout=setTimeout(()=>reject(new Error('O PDF demorou para carregar a logo. Tente novamente.')),15000);const ready=async()=>{try{if(doc.fonts&&doc.fonts.ready)await doc.fonts.ready;if(img){if(!img.complete)await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error('Não foi possível carregar a logo.'))});if(img.decode)await img.decode();if(!img.naturalWidth)throw new Error('A logo não carregou corretamente.')}clearTimeout(timeout);resolve()}catch(e){clearTimeout(timeout);reject(e)}};if(doc.readyState==='complete')ready();else frame.addEventListener('load',ready,{once:true})});
   const engine=await loadHtml2Pdf();const doc=frame.contentDocument;const element=doc.querySelector('.sheet');const logo=doc.querySelector('.pdf-logo');
