@@ -606,38 +606,28 @@ async function loadHtml2Pdf(){
 }
 async function shareQuote(id){
  let frame=null;
+ const waWindow=window.open('about:blank','_blank');
  try{
-  const qr=await db.from("quotes").select("*").eq("id",id).single();if(qr.error)throw qr.error;const q=qr.data;
-  const cr=await db.from("customers").select("*").eq("id",q.customer_id).single();if(cr.error)throw cr.error;const c=cr.data;
-  const phone=String(c.phone||"").replace(/\D/g,"");
-  if(!phone){alert("Este cliente não tem telefone cadastrado. Atualize o cadastro antes de enviar.");return}
+  const qr=await db.from('quotes').select('*').eq('id',id).single();if(qr.error)throw qr.error;const q=qr.data;
+  const cr=await db.from('customers').select('*').eq('id',q.customer_id).single();if(cr.error)throw cr.error;const c=cr.data;
+  const phone=String(c.phone||'').replace(/\\D/g,'');
+  if(!phone){if(waWindow)waWindow.close();alert('Este cliente não tem telefone cadastrado. Atualize o cadastro antes de enviar.');return}
   const html=await buildQuoteHtml(id);
-  frame=document.createElement("iframe");
-  frame.setAttribute("aria-hidden","true");
-  frame.style.cssText="position:fixed;left:0;top:0;width:900px;height:1400px;border:0;opacity:0.01;pointer-events:none;z-index:-1;background:#fff";
-  document.body.appendChild(frame);
+  frame=document.createElement('iframe');frame.setAttribute('aria-hidden','true');frame.style.cssText='position:fixed;left:0;top:0;width:900px;height:1400px;border:0;opacity:0.01;pointer-events:none;z-index:-1;background:#fff';document.body.appendChild(frame);
   frame.contentDocument.open();frame.contentDocument.write(html);frame.contentDocument.close();
-  await new Promise((resolve,reject)=>{
-   const doc=frame.contentDocument,img=doc.querySelector(".pdf-logo");
-   const timeout=setTimeout(()=>reject(new Error("O PDF demorou para carregar a logo. Tente novamente.")),15000);
-   const ready=async()=>{try{if(doc.fonts&&doc.fonts.ready)await doc.fonts.ready;if(img){if(!img.complete)await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error("Não foi possível carregar a logo."))});if(img.decode)await img.decode();if(!img.naturalWidth)throw new Error("A logo não carregou corretamente.");}clearTimeout(timeout);resolve()}catch(e){clearTimeout(timeout);reject(e)}};
-   if(doc.readyState==="complete")ready();else frame.addEventListener("load",ready,{once:true});
-  });
-  const engine=await loadHtml2Pdf();
-  const element=frame.contentDocument.querySelector(".sheet");
-  if(!element||element.innerText.trim().length<80||element.getBoundingClientRect().height<300)throw new Error("O conteúdo do orçamento não ficou pronto para gerar o PDF.");
-  const blob=await engine().set({margin:[8,8,8,8],filename:"Orcamento-"+q.quote_number+".pdf",image:{type:"jpeg",quality:.98},html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:"#ffffff",logging:false,windowWidth:900,scrollX:0,scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"}}).from(element).outputPdf("blob");
-  if(!blob||blob.size<8000)throw new Error("O PDF foi gerado vazio ou incompleto. Tente novamente.");
+  await new Promise((resolve,reject)=>{const doc=frame.contentDocument,img=doc.querySelector('.pdf-logo');const timeout=setTimeout(()=>reject(new Error('O PDF demorou para carregar a logo. Tente novamente.')),15000);const ready=async()=>{try{if(doc.fonts&&doc.fonts.ready)await doc.fonts.ready;if(img){if(!img.complete)await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error('Não foi possível carregar a logo.'))});if(img.decode)await img.decode();if(!img.naturalWidth)throw new Error('A logo não carregou corretamente.')}clearTimeout(timeout);resolve()}catch(e){clearTimeout(timeout);reject(e)}};if(doc.readyState==='complete')ready();else frame.addEventListener('load',ready,{once:true})});
+  const engine=await loadHtml2Pdf();const element=frame.contentDocument.querySelector('.sheet');
+  if(!element||element.innerText.trim().length<80||element.getBoundingClientRect().height<300)throw new Error('O conteúdo do orçamento não ficou pronto para gerar o PDF.');
+  const blob=await engine().set({margin:[8,8,8,8],filename:'Orcamento-'+q.quote_number+'.pdf',image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,windowWidth:900,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(element).outputPdf('blob');
+  if(!blob||blob.size<8000)throw new Error('O PDF foi gerado vazio ou incompleto. Tente novamente.');
   frame.remove();frame=null;
-  const file=new File([blob],"Orcamento-"+q.quote_number+".pdf",{type:"application/pdf"});
-  const message="Olá, "+c.name+"! Segue o orçamento #"+q.quote_number+" da Gabriel Oficina Mecânica, no valor de "+money(q.total)+". Confira o PDF e responda se aprova para iniciarmos o serviço. Obrigado!";
-  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-    await navigator.share({files:[file],title:"Orçamento Gabriel Oficina Mecânica",text:message});
-  }else{
-    const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
-    window.open("https://wa.me/"+(phone.startsWith("55")?phone:"55"+phone)+"?text="+encodeURIComponent(message),"_blank");
-    alert("O PDF foi baixado. Anexe Orcamento-"+q.quote_number+".pdf na conversa do WhatsApp aberta.");
-  }
+  const fileName='Orcamento-'+q.quote_number+'.pdf';const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=fileName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);
+  const message='Olá, '+c.name+'! Segue o orçamento #'+q.quote_number+' da Gabriel Oficina Mecânica, no valor de '+money(q.total)+'. Confira o PDF e responda se aprova para iniciarmos o serviço. Obrigado!';
+  const waUrl='https://wa.me/'+(phone.startsWith('55')?phone:'55'+phone)+'?text='+encodeURIComponent(message);
+  if(waWindow){waWindow.location.href=waUrl;alert('Conversa do cliente aberta no WhatsApp. O PDF foi baixado: '+fileName+'. Anexe o arquivo baixado para enviar junto com a mensagem.')}else{alert('O navegador bloqueou a abertura do WhatsApp. Permita pop-ups e tente novamente. O PDF foi baixado: '+fileName);}
+ }catch(e){if(waWindow)waWindow.close();alert('Não foi possível preparar o envio: '+e.message)}
+ finally{if(frame)frame.remove()}
+}
  }catch(e){alert("Não foi possível preparar o envio: "+e.message)}
  finally{if(frame)frame.remove()}
 }
