@@ -606,12 +606,15 @@ async function loadHtml2Pdf(){
 }
 async function shareQuote(id){
  let frame=null;
- const waWindow=window.open('about:blank','_blank');
  try{
   const qr=await db.from('quotes').select('*').eq('id',id).single();if(qr.error)throw qr.error;const q=qr.data;
   const cr=await db.from('customers').select('*').eq('id',q.customer_id).single();if(cr.error)throw cr.error;const c=cr.data;
-  const phone=String(c.phone||'').replace(/\\D/g,'');
-  if(!phone){if(waWindow)waWindow.close();alert('Este cliente não tem telefone cadastrado. Atualize o cadastro antes de enviar.');return}
+  let phone=String(c.phone||'').replace(/\\D/g,'');
+  if(phone.startsWith('00'))phone=phone.slice(2);
+  if(phone.startsWith('0')&&!phone.startsWith('55'))phone=phone.slice(1);
+  if(!phone){alert('Este cliente não tem telefone cadastrado. Atualize o cadastro antes de enviar.');return}
+  if(!phone.startsWith('55'))phone='55'+phone;
+  if(!/^55\\d{10,11}$/.test(phone)){alert('O telefone cadastrado parece incompleto. Confira o DDD e o número do cliente no cadastro.');return}
   const html=await buildQuoteHtml(id);
   frame=document.createElement('iframe');frame.setAttribute('aria-hidden','true');frame.style.cssText='position:fixed;left:0;top:0;width:900px;height:1400px;border:0;opacity:0.01;pointer-events:none;z-index:-1;background:#fff';document.body.appendChild(frame);
   frame.contentDocument.open();frame.contentDocument.write(html);frame.contentDocument.close();
@@ -621,11 +624,12 @@ async function shareQuote(id){
   const blob=await engine().set({margin:[8,8,8,8],filename:'Orcamento-'+q.quote_number+'.pdf',image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,windowWidth:900,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(element).outputPdf('blob');
   if(!blob||blob.size<8000)throw new Error('O PDF foi gerado vazio ou incompleto. Tente novamente.');
   frame.remove();frame=null;
-  const fileName='Orcamento-'+q.quote_number+'.pdf';const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=fileName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),120000);
+  const fileName='Orcamento-'+q.quote_number+'.pdf';const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=fileName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),180000);
   const message='Olá, '+c.name+'! Segue o orçamento #'+q.quote_number+' da Gabriel Oficina Mecânica, no valor de '+money(q.total)+'. Confira o PDF e responda se aprova para iniciarmos o serviço. Obrigado!';
-  const waUrl='https://wa.me/'+(phone.startsWith('55')?phone:'55'+phone)+'?text='+encodeURIComponent(message);
-  if(waWindow){waWindow.location.href=waUrl;alert('Conversa do cliente aberta no WhatsApp. O PDF foi baixado: '+fileName+'. Anexe o arquivo baixado para enviar junto com a mensagem.')}else{alert('O navegador bloqueou a abertura do WhatsApp. Permita pop-ups e tente novamente. O PDF foi baixado: '+fileName);}
- }catch(e){if(waWindow)waWindow.close();alert('Não foi possível preparar o envio: '+e.message)}
+  const waUrl='https://wa.me/'+phone+'?text='+encodeURIComponent(message);
+  alert('PDF baixado. Vou abrir a conversa de '+c.name+' no WhatsApp. Depois, anexe o arquivo '+fileName+' e envie.');
+  window.location.href=waUrl;
+ }catch(e){alert('Não foi possível preparar o envio: '+e.message)}
  finally{if(frame)frame.remove()}
 }
  }catch(e){alert("Não foi possível preparar o envio: "+e.message)}
