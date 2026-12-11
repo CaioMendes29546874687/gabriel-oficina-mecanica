@@ -632,9 +632,6 @@ async function shareQuote(id){
  }catch(e){alert('Não foi possível preparar o envio: '+e.message)}
  finally{if(frame)frame.remove()}
 }
- }catch(e){alert("Não foi possível preparar o envio: "+e.message)}
- finally{if(frame)frame.remove()}
-}
 
 
 async function setStatus(id,status){const current=quotes.find(q=>q.id===id);const patch={status};if(status==='approved'&&current?.status!=='approved')patch.approved_at=new Date().toISOString();let {error}=await db.from('quotes').update(patch).eq('id',id);if(error){if(patch.approved_at){delete patch.approved_at;const retry=await db.from('quotes').update(patch).eq('id',id);if(retry.error)return alert(retry.error.message);alert('Status atualizado. Para registrar a data exata da aprovação, falta criar a coluna approved_at no banco.')}else return alert(error.message)}await loadAll()}
