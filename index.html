@@ -491,13 +491,54 @@ html.auth-locked,html.auth-locked body{height:100%;overflow:hidden!important;ove
 <section id="historico" class="hide"><div class="card"><h3 class="section-title">Orçamentos e status</h3><div id="quoteList"></div></div></section>
 <section id="financeiro" class="hide"><div class="card"><h3 class="section-title">Lucro estimado dos serviços aprovados</h3><p class="muted">Lucro = total aprovado menos custo das peças. A mão de obra é considerada lucro; despesas operacionais não são descontadas deste cálculo.</p><div class="grid"><div class="card"><div class="muted">Hoje · faturamento</div><div class="metric" id="revenueDay">R$ 0,00</div><div class="muted">Lucro estimado</div><b id="profitDay">R$ 0,00</b></div><div class="card"><div class="muted">Esta semana · faturamento</div><div class="metric" id="revenueWeek">R$ 0,00</div><div class="muted">Lucro estimado</div><b id="profitWeek">R$ 0,00</b></div><div class="card"><div class="muted">Este mês · faturamento</div><div class="metric" id="revenueMonth">R$ 0,00</div><div class="muted">Lucro estimado</div><b id="profitMonth">R$ 0,00</b></div></div><p class="muted">Orçamentos aprovados/em execução/concluídos: <b id="approvedCount">0</b></p><div id="approvedProfitList"></div></div><div class="grid"><div class="card"><div class="muted">Entradas registradas</div><div class="metric" id="incomeTotal">R$ 0,00</div></div><div class="card"><div class="muted">Despesas registradas</div><div class="metric" id="expenseTotal">R$ 0,00</div></div><div class="card"><div class="muted">Saldo</div><div class="metric" id="balanceTotal">R$ 0,00</div></div></div><div class="card"><h3 class="section-title">Registrar movimentação</h3><div class="row"><div class="field"><label>Tipo</label><select id="fType"><option value="income">Entrada</option><option value="expense">Despesa</option></select></div><div class="field"><label>Descrição</label><input id="fDescription"></div><div class="field"><label>Valor (R$)</label><input id="fAmount" type="number" min=".01" step=".01"></div><div class="field"><label>Data</label><input id="fDate" type="date"></div><div class="field"><label>Forma de pagamento</label><input id="fMethod"></div></div><button onclick="saveMovement()">Registrar</button></div><div class="card"><h3 class="section-title">Movimentações</h3><div id="movementList"></div></div></section>
 </main></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+(function(){
+  const authMsg=document.getElementById('authMsg');
+  const authSubmit=document.getElementById('authSubmit');
+  const toggleAuth=document.getElementById('toggleAuth');
+  window.__signupMode=false;
+  function setAuthMode(){
+    window.__signupMode=!window.__signupMode;
+    const mode=window.__signupMode;
+    document.getElementById('authTitle').textContent=mode?'Criar acesso da oficina':'Entrar no painel';
+    authSubmit.textContent=mode?'Criar conta':'Entrar';
+    toggleAuth.textContent=mode?'Já tenho uma conta':'Criar primeiro acesso';
+    document.getElementById('password').autocomplete=mode?'new-password':'current-password';
+    authMsg.textContent='';
+  }
+  toggleAuth.onclick=setAuthMode;
+  document.getElementById('authForm').onsubmit=function(e){
+    e.preventDefault();
+    authMsg.textContent='Conectando ao serviço de acesso. Aguarde...';
+  };
+  function loadScript(src){
+    return new Promise((resolve,reject)=>{
+      const s=document.createElement('script');
+      s.src=src;
+      s.onload=()=>window.supabase?resolve():reject(new Error('Biblioteca carregada sem inicializar.'));
+      s.onerror=()=>reject(new Error('Não foi possível carregar a biblioteca de autenticação.'));
+      document.head.appendChild(s);
+    });
+  }
+  async function boot(){
+    try{
+      if(!window.supabase){
+        try{await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js')}
+        catch(first){await loadScript('https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js')}
+      }
+      if(!window.supabase)throw new Error('A biblioteca de autenticação não ficou disponível.');
+      initApp();
+    }catch(err){
+      authMsg.textContent='Falha ao carregar o sistema de acesso. Verifique a internet e recarregue a página. Detalhe: '+(err.message||err);
+      authSubmit.disabled=false;
+    }
+  }
+  function initApp(){
 const SUPABASE_URL='https://hqfubrvpfavggcykwflb.supabase.co';
 const SUPABASE_KEY='sb_publishable_vIRt7h7qAAMSS_r2U3g7lA_UPVAQCXN';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id), money=n=>new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(n)||0), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let parts=[],services=[],quotes=[],customers=[],vehicles=[],catalog=[],movements=[],quoteItems=[],signupMode=false;
+let parts=[],services=[],quotes=[],customers=[],vehicles=[],catalog=[],movements=[],quoteItems=[],signupMode=!!window.__signupMode;
 function msg(t){$('authMsg').textContent=t}
 $('toggleAuth').onclick=()=>{signupMode=!signupMode;$('authTitle').textContent=signupMode?'Criar acesso da oficina':'Entrar no painel';$('authSubmit').textContent=signupMode?'Criar conta':'Entrar';$('toggleAuth').textContent=signupMode?'Já tenho uma conta':'Criar primeiro acesso';$('password').autocomplete=signupMode?'new-password':'current-password';msg('')};
 $('authForm').onsubmit=async e=>{e.preventDefault();$('authSubmit').disabled=true;msg('Aguarde...');try{let email=$('email').value.trim(),password=$('password').value;let result=signupMode?await db.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname}}):await db.auth.signInWithPassword({email,password});if(result.error)throw result.error;if(signupMode&&!result.data.session){msg('Cadastro iniciado! Abra o e-mail enviado pelo Supabase, confirme seu endereço e depois volte aqui para entrar.');return}if(result.data.session){msg('Acesso confirmado. Abrindo painel...');await startApp(result.data.session.user)}else{msg('Não foi possível iniciar a sessão. Tente novamente.')} }catch(err){msg(err.message||'Não foi possível autenticar.')}finally{$('authSubmit').disabled=false}};
@@ -610,4 +651,7 @@ setText('approvedCount',String(confirmed.length));
 $('approvedProfitList').innerHTML=confirmed.slice().sort((a,b)=>dateOf(b)-dateOf(a)).map(q=>{const c=customers.find(x=>x.id===q.customer_id);return '<div class="item"><span><b>Orçamento #'+q.quote_number+'</b><br>'+esc(c?.name||'Cliente')+' <small class="muted">'+dateOf(q).toLocaleDateString('pt-BR')+'</small></span><span style="text-align:right"><b>'+money(profitFor(q))+'</b><br><small class="muted">Lucro estimado</small></span></div>'}).join('')||'<div class="empty">Nenhum orçamento aprovado ainda.</div>'}
 $('quoteList').addEventListener('click',function(e){var pdf=e.target.closest('[data-pdf-id]');if(pdf){e.preventDefault();printQuote(pdf.getAttribute('data-pdf-id'));return}var wa=e.target.closest('[data-wa-id]');if(wa){e.preventDefault();shareQuote(wa.getAttribute('data-wa-id'));}});
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));renderQuoteItems();db.auth.getSession().then(({data,error})=>{if(error)msg('Erro ao verificar sessão: '+error.message);else if(data.session)startApp(data.session.user)}).catch(error=>msg('Falha ao verificar acesso: '+(error.message||error)));
+  }
+  boot();
+})();
 </script></body></html>
