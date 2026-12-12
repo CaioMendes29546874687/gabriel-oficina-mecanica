@@ -604,37 +604,65 @@ async function loadHtml2Pdf(){
  await new Promise((resolve,reject)=>{const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";sc.onload=resolve;sc.onerror=()=>reject(new Error("Falha ao carregar o gerador de PDF."));document.head.appendChild(sc)});
  return window.html2pdf;
 }
+async function loadPdfLib(){
+ if(window.PDFLib)return window.PDFLib;
+ await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';s.onload=resolve;s.onerror=()=>reject(new Error('Falha ao carregar o gerador de PDF.'));document.head.appendChild(s)});
+ return window.PDFLib;
+}
 async function shareQuote(id){
- let frame=null;
  try{
   const qr=await db.from('quotes').select('*').eq('id',id).single();if(qr.error)throw qr.error;const q=qr.data;
   const cr=await db.from('customers').select('*').eq('id',q.customer_id).single();if(cr.error)throw cr.error;const c=cr.data;
+  let v=null;if(q.vehicle_id){const vr=await db.from('vehicles').select('*').eq('id',q.vehicle_id).single();if(vr.error)throw vr.error;v=vr.data}
+  const ir=await db.from('quote_items').select('*').eq('quote_id',id).order('created_at');if(ir.error)throw ir.error;
   let phone=String(c.phone||'').replace(/\D/g,'');if(phone.startsWith('00'))phone=phone.slice(2);if(phone.startsWith('0')&&!phone.startsWith('55'))phone=phone.slice(1);
-  if(!phone){alert('Este cliente não tem telefone cadastrado. Atualize o cadastro antes de enviar.');return}
+  if(!phone){alert('Este cliente não tem telefone cadastrado.');return}
   if(!phone.startsWith('55'))phone='55'+phone;
-  if(!/^55\d{10,11}$/.test(phone)){alert('O telefone cadastrado parece incompleto. Confira o DDD e o número do cliente no cadastro.');return}
-  const html=await buildQuoteHtml(id);
-  frame=document.createElement('iframe');frame.setAttribute('aria-hidden','true');frame.style.cssText='position:fixed;left:0;top:0;width:900px;height:1400px;border:0;opacity:1;pointer-events:none;z-index:-1;background:#fff';document.body.appendChild(frame);
-  frame.contentDocument.open();frame.contentDocument.write(html);frame.contentDocument.close();
-  await new Promise((resolve,reject)=>{const doc=frame.contentDocument,img=doc.querySelector('.pdf-logo');const timeout=setTimeout(()=>reject(new Error('O PDF demorou para carregar a logo. Tente novamente.')),15000);const ready=async()=>{try{if(doc.fonts&&doc.fonts.ready)await doc.fonts.ready;if(img){if(!img.complete)await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error('Não foi possível carregar a logo.'))});if(img.decode)await img.decode();if(!img.naturalWidth)throw new Error('A logo não carregou corretamente.')}clearTimeout(timeout);resolve()}catch(e){clearTimeout(timeout);reject(e)}};if(doc.readyState==='complete')ready();else frame.addEventListener('load',ready,{once:true})});
-  const engine=await loadHtml2Pdf();const doc=frame.contentDocument;const element=doc.querySelector('.sheet');const logo=doc.querySelector('.pdf-logo');
-  if(!element||element.innerText.trim().length<80)throw new Error('O conteúdo do orçamento não ficou pronto para gerar o PDF.');
-  doc.documentElement.style.cssText='width:794px;margin:0;padding:0;background:#fff';
-  doc.body.style.cssText='width:794px;margin:0;padding:0;background:#fff;font:11px Arial;color:#20242b';
-  element.style.cssText='display:block;position:relative;width:794px;max-width:794px;min-height:0;height:auto;margin:0;padding:18px 22px;background:#fff;box-sizing:border-box;overflow:visible';
-  if(logo){logo.setAttribute('width','64');logo.setAttribute('height','42');logo.style.cssText='display:block!important;width:64px!important;height:42px!important;max-width:64px!important;max-height:42px!important;object-fit:contain!important;flex:0 0 64px!important';}
-  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  const blob=await engine().set({margin:[6,6,6,6],filename:'Orcamento-'+q.quote_number+'.pdf',image:{type:'jpeg',quality:.94},html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,windowWidth:794,scrollX:0,scrollY:0,onclone:(clonedDoc)=>{const root=clonedDoc.querySelector('.sheet');if(!root)return;const css=(selector,styles)=>clonedDoc.querySelectorAll(selector).forEach(el=>Object.assign(el.style,styles));Object.assign(root.style,{background:'#ffffff',color:'#20242b',opacity:'1',filter:'none'});css('.head',{background:'#17191e',backgroundImage:'linear-gradient(110deg,#08090b,#20242b)',color:'#ffffff',opacity:'1'});css('.quoteNo,.quoteNo div',{color:'#e6e8ec'});css('.quoteNo strong',{background:'#b91520',color:'#ffffff'});css('.section h3',{background:'#8f1019',backgroundImage:'linear-gradient(90deg,#17191e,#a81019)',color:'#ffffff'});css('.field',{background:'#f0f2f5',color:'#20242b'});css('.field small,.terms,.footer,.sign div',{color:'#59616d'});css('th',{background:'#20242b',color:'#ffffff'});css('td',{background:'#ffffff',color:'#20242b'});css('.totalrow',{color:'#20242b'});css('.grand',{background:'#9f1019',color:'#ffffff'});css('.notes',{background:'#f7f7f8',color:'#20242b'});css('.pdf-logo',{opacity:'1',filter:'none',objectFit:'contain'});root.querySelectorAll('*').forEach(el=>{el.style.opacity='1';el.style.visibility='visible';el.style.textShadow='none';});}},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(element).toPdf().get('pdf').then(pdf=>pdf.output('blob'));
-  if(!blob||blob.size<8000)throw new Error('O PDF foi gerado vazio ou incompleto. Tente novamente.');
-  frame.remove();frame=null;
-  const fileName='Orcamento-'+q.quote_number+'.pdf';const file=new File([blob],fileName,{type:'application/pdf'});
-  const message='Olá, '+c.name+'! Segue o orçamento #'+q.quote_number+' da Gabriel Oficina Mecânica, no valor de '+money(q.total)+'. Confira o PDF e responda se aprova para iniciarmos o serviço. Obrigado!';
-  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Orçamento '+q.quote_number+' - Gabriel Oficina Mecânica',text:message});}
-  else{const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=fileName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),180000);alert('Este navegador não permite compartilhar arquivos diretamente. O PDF foi baixado. Abra o WhatsApp, escolha o cliente '+c.name+' ('+phone+') e anexe '+fileName+'.');}
- }catch(e){if(e&&e.name==='AbortError')return;alert('Não foi possível compartilhar o orçamento: '+(e.message||e))}
- finally{if(frame)frame.remove()}
+  if(!/^55\d{10,11}$/.test(phone)){alert('Confira o DDD e o telefone cadastrado para este cliente.');return}
+  const P=await loadPdfLib(),PDFDocument=P.PDFDocument,StandardFonts=P.StandardFonts,rgb=P.rgb;
+  const pdf=await PDFDocument.create();pdf.setTitle('Orcamento '+q.quote_number+' - Gabriel Oficina Mecanica');pdf.setAuthor('Gabriel Oficina Mecanica');
+  const font=await pdf.embedFont(StandardFonts.Helvetica),bold=await pdf.embedFont(StandardFonts.HelveticaBold);
+  const W=595.28,H=841.89,M=38,black=rgb(.12,.14,.17),gray=rgb(.38,.41,.46),red=rgb(.68,.06,.11),pale=rgb(.94,.95,.96),white=rgb(1,1,1);
+  let page,y;
+  const newPage=()=>{page=pdf.addPage([W,H]);y=H-M;page.drawRectangle({x:0,y:H-7,width:W,height:7,color:red});};
+  const draw=(txt,x,yy,size=9,f=font,color=black)=>{const t=String(txt===null||txt===undefined?'':txt);if(t)page.drawText(t,{x,y:yy,size,font:f,color,maxWidth:W-2*M});};
+  const lines=(txt,f,size,max)=>{const words=String(txt||'—').split(/\s+/),out=[];let line='';for(const word of words){const test=line?line+' '+word:word;if(f.widthOfTextAtSize(test,size)>max&&line){out.push(line);line=word}else line=test}if(line)out.push(line);return out};
+  const ensure=(need)=>{if(y-need<M+20)newPage()};
+  const section=(title)=>{ensure(34);y-=8;page.drawRectangle({x:M,y:y-4,width:W-2*M,height:19,color:red});draw(title.toUpperCase(),M+8,y+2,9,bold,white);y-=25;};
+  const paragraph=(txt,x,max,size=9,color=black)=>{const arr=lines(txt,font,size,max);for(const ln of arr){ensure(13);draw(ln,x,y,size,font,color);y-=12;}};
+  const valueBox=(label,value,x,w)=>{draw(label.toUpperCase(),x,y,7,bold,gray);const arr=lines(value,bold,9,w-12);arr.forEach((ln,i)=>draw(ln,x,y-13-i*11,9,bold,black));return Math.max(31,22+arr.length*11)};
+  newPage();
+  page.drawRectangle({x:M,y:y-64,width:W-2*M,height:64,color:black});
+  try{const r=await fetch('https://raw.githubusercontent.com/CaioMendes29546874687/gabriel-oficina-mecanica/main/file_00000000452c820e9f8e681bb945bb2f.png');if(r.ok){const b=await r.arrayBuffer();const img=await pdf.embedPng(b);const scale=Math.min(48/img.width,42/img.height);page.drawImage(img,{x:M+9,y:y-53,width:img.width*scale,height:img.height*scale});}}catch(e){}
+  draw('GABRIEL OFICINA MECANICA',M+67,y-24,13,bold,white);draw('DIAGNOSTICO - MANUTENCAO - REPAROS',M+67,y-39,7,font,rgb(1,.75,.76));
+  draw('ORCAMENTO #'+q.quote_number,W-175,y-22,11,bold,white);draw('Emitido em '+new Date(q.created_at).toLocaleDateString('pt-BR'),W-175,y-37,7,font,white);
+  const status={pending:'Aguardando aprovacao',approved:'Aprovado',rejected:'Reprovado',in_progress:'Em execucao',completed:'Concluido',cancelled:'Cancelado'};
+  draw(status[q.status]||q.status,W-175,y-50,7,font,white);y-=80;
+  section('Dados do cliente');
+  const half=(W-2*M-12)/2;
+  const h1=valueBox('Cliente',c.name,M,half),h2=valueBox('Telefone',c.phone||'Nao informado',M+half+12,half);y-=Math.max(h1,h2)+7;
+  const vehicle=v?[v.make,v.model,v.model_year].filter(Boolean).join(' ')+' | Placa: '+(v.plate||'Nao informada')+' | KM: '+(v.mileage||'Nao informado'):'Nao informado';
+  y-=valueBox('Veiculo',vehicle,M,W-2*M);
+  const items=ir.data||[];
+  const drawTable=(title,kind,empty)=>{section(title);const x=[M,M+230,M+285,M+410],w=[230,55,125,109];page.drawRectangle({x:M,y:y-16,width:W-2*M,height:18,color:black});['DESCRICAO','QTD.','VALOR UNIT.','TOTAL'].forEach((t,i)=>draw(t,x[i]+4,y-10,7,bold,white));y-=22;
+   const arr=items.filter(z=>z.item_type===kind);const data=arr.length?arr:[{description:empty,quantity:'',unit_price:null,line_total:null}];
+   for(const it of data){const desc=lines(it.description,font,8,w[0]-9),rowH=Math.max(20,desc.length*10+8);ensure(rowH+3);desc.forEach((ln,k)=>draw(ln,x[0]+4,y-10-k*10,8,font,black));draw(it.quantity===''?'':Number(it.quantity).toLocaleString('pt-BR'),x[1]+4,y-10,8,font,black);draw(it.unit_price===null?'':money(it.unit_price),x[2]+4,y-10,8,font,black);draw(it.line_total===null?'':money(it.line_total),x[3]+4,y-10,8,bold,black);page.drawLine({start:{x:M,y:y-rowH},end:{x:W-M,y:y-rowH},thickness:.5,color:pale});y-=rowH;}
+  };
+  drawTable('Pecas e materiais','part','Nenhuma peca informada');
+  drawTable('Servicos e mao de obra','labor','Nenhum servico informado');
+  ensure(95);y-=8;const tx=W-220;
+  [['Pecas e materiais',money(q.subtotal_parts)],['Mao de obra',money(q.subtotal_labor)],['Desconto','- '+money(q.discount)]].forEach(a=>{draw(a[0],tx,y,8,font,gray);draw(a[1],W-M-80,y,8,bold,black);y-=14;});
+  page.drawRectangle({x:tx-6,y:y-7,width:W-M-(tx-6),height:25,color:red});draw('TOTAL GERAL',tx,y+1,9,bold,white);draw(money(q.total),W-M-80,y+1,10,bold,white);y-=34;
+  section('Condicoes e validade');paragraph('Validade: '+(q.valid_until?new Date(q.valid_until+'T12:00:00').toLocaleDateString('pt-BR'):'Nao informada')+' | Pagamento: '+(q.payment_terms||'A combinar'),M,W-2*M,8,gray);
+  section('Observacoes');paragraph(q.notes||'Nenhuma observacao.',M,W-2*M,8,black);
+  ensure(60);y-=25;page.drawLine({start:{x:M,y:y},end:{x:M+220,y:y},thickness:.7,color:gray});page.drawLine({start:{x:W-M-220,y:y},end:{x:W-M,y:y},thickness:.7,color:gray});draw('Assinatura do cliente / aprovacao',M,y-12,7,font,gray);draw('Gabriel Oficina Mecanica',W-M-220,y-12,7,font,gray);
+  const bytes=await pdf.save(),blob=new Blob([bytes],{type:'application/pdf'});if(blob.size<1200)throw new Error('O PDF ficou vazio. Tente novamente.');
+  const fileName='Orcamento-'+q.quote_number+'.pdf',file=new File([blob],fileName,{type:'application/pdf'});
+  const message='Ola, '+c.name+'! Segue o orcamento #'+q.quote_number+' da Gabriel Oficina Mecanica, no valor de '+money(q.total)+'. Confira o PDF e responda se aprova. Obrigado!';
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Orcamento '+q.quote_number,text:message});}
+  else{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=fileName;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),180000);alert('O PDF foi baixado. Abra a conversa do cliente no WhatsApp e anexe '+fileName+'. Numero: '+phone);}
+ }catch(e){if(e&&e.name==='AbortError')return;alert('Nao foi possivel gerar/compartilhar o PDF: '+(e.message||e));}
 }
-
 
 async function setStatus(id,status){const current=quotes.find(q=>q.id===id);const patch={status};if(status==='approved'&&current?.status!=='approved')patch.approved_at=new Date().toISOString();let {error}=await db.from('quotes').update(patch).eq('id',id);if(error){if(patch.approved_at){delete patch.approved_at;const retry=await db.from('quotes').update(patch).eq('id',id);if(retry.error)return alert(retry.error.message);alert('Status atualizado. Para registrar a data exata da aprovação, falta criar a coluna approved_at no banco.')}else return alert(error.message)}await loadAll()}
 async function saveMovement(){let description=$('fDescription').value.trim(),amount=Number($('fAmount').value);if(!description||amount<=0)return alert('Informe descrição e valor válido.');let {error}=await db.from('cash_movements').insert({movement_type:$('fType').value,description,amount,movement_date:$('fDate').value||new Date().toISOString().slice(0,10),payment_method:$('fMethod').value});if(error)return alert(error.message);['fDescription','fAmount','fMethod'].forEach(id=>$(id).value='');await loadAll()}
